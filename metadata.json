@@ -1,0 +1,5 @@
+{
+  "name": "TeachKit",
+  "description": "A comprehensive teaching materials generator for educators using Gemini 3 Pro. A productivity app for educators that automatically generates teaching materials – from lesson plan outlines to quizzes and study guides – with minimal input. This AI assistant helps teachers save time in preparation and personalize content for their classroom needs.",
+  "requestFramePermissions": []
+}
