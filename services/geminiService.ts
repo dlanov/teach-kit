@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type, Schema, GenerateContentResponse } from '@google/genai';
+import { GoogleGenAI, Type, Schema } from '@google/genai';
 import { FormState, GeneratedContent, ContentType } from '../types';
 import { CONTENT_TYPE_LABELS } from '../constants';
 
@@ -49,7 +49,7 @@ const cleanResponseText = (text: string): string => {
 // Helper to generate a single image from a prompt
 const generateImage = async (ai: GoogleGenAI, prompt: string): Promise<string | null> => {
   try {
-    const response = await callWithRetry<GenerateContentResponse>(() => ai.models.generateContent({
+    const response = await callWithRetry<any>(() => ai.models.generateContent({
       model: IMAGE_MODEL_NAME,
       contents: prompt,
     }));
@@ -184,7 +184,7 @@ IMPORTANT: Also generate "visualPrompts" array in JSON with 3-5 detailed image g
     properties: properties
   };
 
-  const response = await callWithRetry<GenerateContentResponse>(() => ai.models.generateContent({
+  const response = await callWithRetry<any>(() => ai.models.generateContent({
     model: TEXT_MODEL_NAME,
     contents: prompt,
     config: {
@@ -207,7 +207,6 @@ IMPORTANT: Also generate "visualPrompts" array in JSON with 3-5 detailed image g
   if (!text) {
     const finishReason = response.candidates?.[0]?.finishReason;
     if (finishReason === 'STOP') {
-      // If valid stop but empty text, return empty object to prevent crash
       console.warn("Model finished with STOP but returned empty text. Returning empty subset.");
       return {};
     }
@@ -235,7 +234,7 @@ export const generateMaterials = async (formData: FormState): Promise<Partial<Ge
   try {
     // We execute these in parallel but with a LARGER stagger to avoid rate limits (429)
     const promises = formData.selectedContentTypes.map(async (type, index) => {
-      await delay(index * 1500); // Increased stagger to 1.5s
+      await delay(index * 1500); 
       return generateSubset(ai, formData, [type]);
     });
 
@@ -249,7 +248,7 @@ export const generateMaterials = async (formData: FormState): Promise<Partial<Ge
       const prompts = mergedResults.visualPrompts.slice(0, 5);
       
       const imagePromises = prompts.map(async (p: string, index: number) => {
-        await delay(index * 2000 + 3000); // Wait 3s then stagger 2s for images
+        await delay(index * 2000 + 3000); 
         return generateImage(ai, p);
       });
       
@@ -306,7 +305,7 @@ export const refineMaterials = async (
     }
   };
 
-  const response = await callWithRetry<GenerateContentResponse>(() => ai.models.generateContent({
+  const response = await callWithRetry<any>(() => ai.models.generateContent({
     model: TEXT_MODEL_NAME,
     contents: prompt,
     config: {

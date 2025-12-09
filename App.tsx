@@ -33,16 +33,41 @@ const App: React.FC = () => {
     const saved = localStorage.getItem('teachkit_history');
     if (saved) {
       try {
-        setHistory(JSON.parse(saved));
+        const parsed = JSON.parse(saved);
+        const validHistory = Array.isArray(parsed) 
+          ? parsed.filter((item: any) => item && item.inputs && item.timestamp) 
+          : [];
+        setHistory(validHistory);
       } catch (e) {
         console.error("Failed to parse history");
+        // If history is corrupt, clear it to prevent future crashes
+        localStorage.removeItem('teachkit_history');
       }
     }
   }, []);
 
   // Save history to localStorage whenever it changes
   useEffect(() => {
-    localStorage.setItem('teachkit_history', JSON.stringify(history));
+    try {
+      localStorage.setItem('teachkit_history', JSON.stringify(history));
+    } catch (e: any) {
+      // Handle QuotaExceededError
+      if (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014) {
+        console.warn("Local storage quota exceeded. Saving history without images.");
+        try {
+          // Create a "lite" version of history without the heavy base64 images
+          const liteHistory = history.map(item => ({
+            ...item,
+            generatedImages: [] // Strip images to save space
+          }));
+          localStorage.setItem('teachkit_history', JSON.stringify(liteHistory));
+        } catch (retryError) {
+          console.error("Failed to save history even without images:", retryError);
+        }
+      } else {
+        console.error("Failed to save history:", e);
+      }
+    }
   }, [history]);
 
   // Cycle loading messages
